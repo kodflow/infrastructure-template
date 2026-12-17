@@ -131,8 +131,6 @@ out/
 # ============================================
 # Ignore vscode AI rules
 # ============================================
-.github/instructions/codacy.instructions.md
-.codacy/
 plans/
 .grepai/
 
@@ -141,3 +139,7 @@ plans/
 # ============================================
 .claude/logs/
 docs/site/
+
+# MCP configs can carry tokens: never tracked, at any depth.
+# Committed templates are named mcp.json.tmpl.
+.mcp.json

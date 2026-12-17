@@ -15,7 +15,7 @@ curl -fsSL https://raw.githubusercontent.com/kodflow/devcontainer-template/main/
 **Ce qui est installé :**
 - ✅ Claude CLI (si pas déjà installé)
 - ✅ 35 agents spécialisés (Go, Python, Rust, Node.js, etc.)
-- ✅ 11 commandes slash (`/git`, `/review`, `/plan`, `/do`, etc.)
+- ✅ 11 commandes slash (`/review`, `/plan`, `/do`, etc.)
 - ✅ 11 scripts de hooks (security, lint, format, test)
 - ✅ 155+ design patterns (GoF, Cloud, DDD, Enterprise)
 - ✅ Outils additionnels (grepai, status-line)
@@ -114,7 +114,6 @@ Le template inclut des serveurs MCP pré-configurés pour Claude Code.
 | Serveur | Description |
 |---------|-------------|
 | **github** | Intégration GitHub |
-| **codacy** | Analyse de code |
 | **taskwarrior** | Gestion de tâches |
 
 ### Configuration des tokens
@@ -123,7 +122,6 @@ Le template inclut des serveurs MCP pré-configurés pour Claude Code.
 
 ```bash
 export GITHUB_API_TOKEN="ghp_xxx"
-export CODACY_API_TOKEN="xxx"
 ```
 
 **Option 2 : 1Password**

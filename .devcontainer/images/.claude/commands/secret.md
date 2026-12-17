@@ -164,7 +164,7 @@ Each secret is stored as a 1Password item:
 ```yaml
 item:
   title: "<org>/<repo>/<key>"           # Ex: kodflow/devcontainer-template/DB_PASSWORD
-  category: "API_CREDENTIAL"            # Same category as mcp-github, mcp-codacy
+  category: "API_CREDENTIAL"            # Same category as mcp-github
   vault: "${OP_VAULT_ID}"               # Configured vault (default: CI)
   fields:
     - name: "credential"                # Main field (same pattern as MCP tokens)
@@ -458,7 +458,6 @@ list_workflow:
 
   (legacy items without path)
     ├─ mcp-github
-    ├─ mcp-codacy
     └─ Coderabbit TOKEN
 
   Total: 8 items (5 with paths, 3 legacy)
@@ -507,20 +506,6 @@ init_integration:
     - "Vault accessible"
     - "Number of secrets for the current project"
   report_section: "1Password Secrets"
-```
-
-### From /git (pre-commit)
-
-```yaml
-git_integration:
-  phase: "Phase 3 (Parallelize)"
-  agent: "secret-scan"
-  check:
-    - "Scan git diff --cached for secret patterns"
-    - "Patterns: ghp_, glpat-, sk-, pk_, postgres://, mysql://, mongodb://"
-    - "If found: WARN (do not block)"
-    - "Suggest: /secret --push <key>=<detected_value>"
-  behavior: "WARNING only, does NOT block the commit"
 ```
 
 ### From /do

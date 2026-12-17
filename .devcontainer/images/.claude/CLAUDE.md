@@ -6,7 +6,6 @@
 Use MCP tools BEFORE CLI fallbacks:
 - `mcp__grepai__*` before Grep
 - `mcp__github__*` before `gh`
-- `mcp__codacy__*` before codacy-cli
 - `mcp__playwright__*` before npx playwright
 
 MCP has pre-configured auth. NEVER ask for tokens if MCP is configured.
@@ -49,7 +48,6 @@ Enforced by `commit-validate.sh` hook.
 | `/plan` | Planning mode |
 | `/do` | Iterative task execution |
 | `/review` | Code review (5 agents) |
-| `/git` | Branch + commit + PR |
 | `/search` | Documentation research |
 | `/docs` | Deep project docs generation |
 | `/test` | E2E testing (Playwright) |
@@ -75,10 +73,7 @@ Each file < 100 lines. Read at session start.
 
 ## 7.0 GIT WORKFLOW
 
-Never commit to main directly. Use `/git --commit` which:
-1. Creates branch
-2. Commits with conventional format
-3. Opens PR
+Never commit to main directly: commit on a branch with a conventional message, then open a PR.
 
 ## 8.0 SAFEGUARDS
 

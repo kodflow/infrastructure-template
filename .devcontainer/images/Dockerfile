@@ -92,30 +92,29 @@ RUN ARCH_AWS=$([ "$TARGETARCH" = "arm64" ] && echo "aarch64" || echo "x86_64") &
     curl -fsSL https://aka.ms/InstallAzureCLIDeb | bash
 
 # =============================================================================
-# Kubernetes + Binary Tools (kubectl, Helm, Bazelisk, yq, grepai) - consolidated
+# Kubernetes + Binary Tools (kubectl, Helm, Bazelisk, yq) - consolidated
 # =============================================================================
+ARG GITHUB_TOKEN=
 RUN ARCH=$([ "$TARGETARCH" = "arm64" ] && echo "arm64" || echo "amd64") && \
     KUBECTL_LATEST=$(curl -fsSL "https://dl.k8s.io/release/stable.txt") && \
     echo "Installing kubectl ${KUBECTL_LATEST}..." && \
     curl -fsSL "https://dl.k8s.io/release/${KUBECTL_LATEST}/bin/linux/${ARCH}/kubectl" -o /usr/local/bin/kubectl && \
     chmod +x /usr/local/bin/kubectl && \
-    HELM_LATEST=$(curl -fsSL "https://api.github.com/repos/helm/helm/releases/latest" | jq -r '.tag_name') && \
+    HELM_LATEST=$(curl -fsSL --retry 5 --retry-delay 5 ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "https://api.github.com/repos/helm/helm/releases/latest" | jq -r '.tag_name') && \
     echo "Installing Helm ${HELM_LATEST}..." && \
     curl -fsSL "https://get.helm.sh/helm-${HELM_LATEST}-linux-${ARCH}.tar.gz" | tar xz -C /tmp && \
     mv /tmp/linux-${ARCH}/helm /usr/local/bin/helm && \
     rm -rf /tmp/linux-${ARCH} && \
-    BAZELISK_LATEST=$(curl -fsSL "https://api.github.com/repos/bazelbuild/bazelisk/releases/latest" | jq -r '.tag_name') && \
-    echo "Installing Bazelisk ${BAZELISK_LATEST}..." && \
-    curl -fsSL "https://github.com/bazelbuild/bazelisk/releases/download/${BAZELISK_LATEST}/bazelisk-linux-${ARCH}" -o /usr/local/bin/bazel && \
+    BZ_RELEASE=$(curl -fsSL --retry 5 --retry-delay 5 ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "https://api.github.com/repos/bazelbuild/bazelisk/releases/latest") && \
+    echo "Installing Bazelisk $(printf '%s' "$BZ_RELEASE" | jq -r '.tag_name')..." && \
+    BZ_URL=$(printf '%s' "$BZ_RELEASE" | jq -r --arg n "bazelisk-linux-${ARCH}" '.assets[] | select(.name == $n) | .url') && \
+    curl -fsSL --retry 5 --retry-delay 5 -H "Accept: application/octet-stream" ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "$BZ_URL" -o /usr/local/bin/bazel && \
     chmod +x /usr/local/bin/bazel && \
-    YQ_LATEST=$(curl -fsSL "https://api.github.com/repos/mikefarah/yq/releases/latest" | jq -r '.tag_name') && \
-    echo "Installing yq ${YQ_LATEST}..." && \
-    curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_LATEST}/yq_linux_${ARCH}" -o /usr/bin/yq && \
-    chmod +x /usr/bin/yq && \
-    GREPAI_LATEST=$(curl -fsSL "https://api.github.com/repos/yoanbernabeu/grepai/releases/latest" | jq -r '.tag_name') && \
-    echo "Installing grepai ${GREPAI_LATEST}..." && \
-    curl -fsSL "https://github.com/yoanbernabeu/grepai/releases/download/${GREPAI_LATEST}/grepai_${GREPAI_LATEST#v}_linux_${ARCH}.tar.gz" | \
-    tar xz -C /usr/local/bin grepai
+    YQ_RELEASE=$(curl -fsSL --retry 5 --retry-delay 5 ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "https://api.github.com/repos/mikefarah/yq/releases/latest") && \
+    echo "Installing yq $(printf '%s' "$YQ_RELEASE" | jq -r '.tag_name')..." && \
+    YQ_URL=$(printf '%s' "$YQ_RELEASE" | jq -r --arg n "yq_linux_${ARCH}" '.assets[] | select(.name == $n) | .url') && \
+    curl -fsSL --retry 5 --retry-delay 5 -H "Accept: application/octet-stream" ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "$YQ_URL" -o /usr/bin/yq && \
+    chmod +x /usr/bin/yq
 
 # =============================================================================
 # MkDocs Material (Documentation Server)
@@ -214,23 +213,23 @@ RUN chmod -R 755 /etc/claude-defaults/ /home/vscode/.claude/scripts/ /etc/devcon
 USER vscode
 
 # =============================================================================
-# User Tools (status-line, ktn-linter, xdg-open) - consolidated
+# User Tools (status-line, xdg-open)
 # =============================================================================
-ARG STATUS_LINE_VERSION=v0.6.2
-ARG STATUS_LINE_SHA256_AMD64=6ba6b53162444fbc87f40e76b236e459ac6f88b99d2bdc183379a693592240a3
-ARG STATUS_LINE_SHA256_ARM64=8bfd15968a836276a075fd6dd5b86f075ff3a7eb11dec8e3c5733bcef83ece74
 RUN ARCH=$([ "$TARGETARCH" = "arm64" ] && echo "arm64" || echo "amd64") && \
     mkdir -p ~/.local/bin && \
-    curl -fsSL "https://github.com/kodflow/status-line/releases/download/${STATUS_LINE_VERSION}/status-line-linux-${ARCH}" \
+    SL_RELEASE=$(curl -fsSL --retry 5 --retry-delay 5 ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "https://api.github.com/repos/kodflow/status-line/releases/latest") && \
+    SL_TAG=$(printf '%s' "$SL_RELEASE" | jq -r '.tag_name') && \
+    [ -n "$SL_TAG" ] && [ "$SL_TAG" != "null" ] && \
+    echo "Installing status-line (${SL_TAG})..." && \
+    SL_BIN_URL=$(printf '%s' "$SL_RELEASE" | jq -r --arg n "status-line-linux-${ARCH}" '.assets[] | select(.name == $n) | .url') && \
+    SL_SHA_URL=$(printf '%s' "$SL_RELEASE" | jq -r --arg n "status-line-linux-${ARCH}.sha256" '.assets[] | select(.name == $n) | .url') && \
+    curl -fsSL --retry 5 --retry-delay 5 -H "Accept: application/octet-stream" ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "$SL_BIN_URL" \
       -o ~/.local/bin/status-line && \
-    EXPECTED_SL_SHA=$([ "$ARCH" = "arm64" ] && echo "$STATUS_LINE_SHA256_ARM64" || echo "$STATUS_LINE_SHA256_AMD64") && \
-    echo "$EXPECTED_SL_SHA  $HOME/.local/bin/status-line" | sha256sum -c - && \
+    curl -fsSL --retry 5 --retry-delay 5 -H "Accept: application/octet-stream" ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "$SL_SHA_URL" \
+      -o /tmp/status-line.sha256 && \
+    sed -i "s|status-line-linux-${ARCH}|$HOME/.local/bin/status-line|" /tmp/status-line.sha256 && \
+    sha256sum -c /tmp/status-line.sha256 && rm -f /tmp/status-line.sha256 && \
     chmod +x ~/.local/bin/status-line && \
-    KTN_LATEST=$(curl -fsSL "https://api.github.com/repos/kodflow/ktn-linter/releases/latest" | jq -r '.tag_name') && \
-    echo "Installing ktn-linter ${KTN_LATEST}..." && \
-    curl -fsSL "https://github.com/kodflow/ktn-linter/releases/download/${KTN_LATEST}/ktn-linter-linux-${ARCH}" \
-      -o ~/.local/bin/ktn-linter && \
-    chmod +x ~/.local/bin/ktn-linter && \
     printf '%s\n' '#!/bin/sh' \
     '[ $# -eq 0 ] && { echo "Usage: xdg-open <url> [url...]" >&2; exit 2; }' \
     'for url in "$@"; do printf "\n  Open in browser: %s\n" "$url"; done' \

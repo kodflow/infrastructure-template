@@ -1,20 +1,9 @@
 {
   "mcpServers": {
-    "grepai": {
-      "command": "/usr/local/bin/grepai",
-      "args": ["mcp-serve"]
-    },
     "context7": {
       "command": "npx",
       "args": ["-y", "@upstash/context7-mcp@latest"],
       "env": {}
-    },
-    "codacy": {
-      "command": "npx",
-      "args": ["-y", "@codacy/codacy-mcp@latest"],
-      "env": {
-        "CODACY_ACCOUNT_TOKEN": "{{CODACY_TOKEN}}"
-      }
     },
     "github": {
       "command": "docker",
