@@ -400,7 +400,7 @@ intent_analysis:
 
 ---
 
-## Phase 4.0: Auto-Describe (PR-Agent inspired)
+## Phase 4.0: Auto-Describe
 
 **Generate description if PR/MR is empty or insufficient:**
 
